@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Pemantauan 3K — Keselamatan, Kebersihan, Kesihatan</title>
+<style>
+:root{
+  --bg:#f3f4ff;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --accent:#2563eb;
+  --accent-soft:#e0ebff;
+  --danger:#dc2626;
+  --success:#16a34a;
+  --warning:#d97706;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+.app{
+  max-width:1100px;
+  margin:0 auto;
+  padding:12px 12px 32px;
+}
+header{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:12px 16px;
+  background:linear-gradient(135deg,#1d4ed8,#38bdf8);
+  color:#fff;
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(15,23,42,0.25);
+  margin-bottom:12px;
+}
+header h1{
+  font-size:1.25rem;
+  margin:0;
+}
+header p{
+  margin:0;
+  font-size:.8rem;
+  opacity:.9;
+}
+.badge{
+  background:rgba(15,23,42,0.15);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:.7rem;
+}
+nav{
+  display:flex;
+  gap:6px;
+  margin:14px 2px 10px;
+  flex-wrap:wrap;
+}
+.tab-btn{
+  flex:1 1 140px;
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,0.8);
+  font-size:.8rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  color:var(--muted);
+  cursor:pointer;
+  transition:.18s all ease;
+}
+.tab-btn span.icon{font-size:1rem}
+.tab-btn.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(37,99,235,0.35);
+}
+main{
+  margin-top:4px;
+}
+.tab{
+  display:none;
+}
+.tab.active{
+  display:block;
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:14px 14px 16px;
+  box-shadow:0 6px 18px rgba(15,23,42,0.08);
+}
+.card h2{
+  margin:0 0 10px;
+  font-size:1rem;
+}
+.card p.desc{
+  margin:0 0 10px;
+  font-size:.75rem;
+  color:var(--muted);
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:10px 12px;
+  margin-top:8px;
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:.78rem;
+}
+.field label{
+  font-weight:600;
+  color:var(--muted);
+}
+.field small{
+  font-size:.7rem;
+  color:var(--muted);
+}
+input[type="text"],
+input[type="date"],
+input[type="time"],
+select,
+textarea{
+  padding:7px 8px;
+  border-radius:7px;
+  border:1px solid var(--line);
+  font:inherit;
+  font-size:.8rem;
+  background:#f9fafb;
+}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px rgba(37,99,235,0.25);
+  background:#fff;
+}
+.chip-group{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.chip{
+  font-size:.72rem;
+  border-radius:999px;
+  padding:4px 9px;
+  border:1px solid var(--line);
+  background:#f9fafb;
+}
+.chip.critical{
+  border-color:var(--danger);
+  color:var(--danger);
+}
+.switch-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:2px;
+  font-size:.75rem;
+}
+button{
+  font-family:inherit;
+}
+.btn-row{
+  margin-top:14px;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.btn{
+  border-radius:999px;
+  border:none;
+  padding:8px 14px;
+  font-size:.8rem;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.btn-primary{
+  background:var(--accent);
+  color:#fff;
+}
+.btn-ghost{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--muted);
+}
+.btn-danger{
+  background:var(--danger);
+  color:#fff;
+}
+.btn-sm{
+  padding:4px 8px;
+  font-size:.7rem;
+}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:10px;
+  margin-bottom:12px;
+}
+.summary-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:10px 11px;
+  border:1px solid var(--line);
+}
+.summary-card h3{
+  margin:0 0 2px;
+  font-size:.8rem;
+  color:var(--muted);
+}
+.summary-card .value{
+  font-size:1.2rem;
+  font-weight:700;
+}
+.summary-card .tag{
+  display:inline-block;
+  margin-top:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:.68rem;
+}
+.tag.ok{background:#ecfdf3;color:var(--success);}
+.tag.warn{background:#fffbeb;color:var(--warning);}
+.tag.bad{background:#fef2f2;color:var(--danger);}
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 10px;
+}
+.filters .field{
+  min-width:120px;
+}
+.table-wrap{
+  overflow:auto;
+  max-height:420px;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:var(--card);
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:.75rem;
+}
+thead{
+  position:sticky;
+  top:0;
+  background:#f9fafb;
+  z-index:1;
+}
+th,td{
+  padding:6px 8px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+th{
+  text-align:left;
+  font-weight:600;
+  color:var(--muted);
+  font-size:.72rem;
+}
+tbody tr:nth-child(even){
+  background:#f9fafb;
+}
+.badge-status{
+  border-radius:999px;
+  padding:2px 7px;
+  font-size:.68rem;
+}
+.badge-baik{background:#ecfdf3;color:var(--success);}
+.badge-sederhana{background:#fffbeb;color:var(--warning);}
+.badge-tidak{background:#fef2f2;color:var(--danger);}
+.badge-critical{background:#fee2e2;color:var(--danger);font-weight:600;}
+@media (max-width:640px){
+  header{border-radius:0;margin:-4px -12px 8px;padding:10px 12px;}
+  .app{padding:4px 10px 26px;}
+  .card{padding:12px;}
+  .table-wrap{max-height:360px;}
+}
+
+/* Print */
+@media print{
+  body{background:#fff;}
+  header,nav,.btn-row.import-export,.no-print{display:none!important;}
+  .app{max-width:none;padding:0;}
+  .card{box-shadow:none;border-radius:0;border:none;padding:0;}
+  .table-wrap{max-height:none;border:none;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Pemantauan 3K SK</h1>
+      <p>Sistem ringkas pemantauan <strong>Keselamatan · Kebersihan · Kesihatan</strong> — mesra telefon & TV.</p>
+    </div>
+    <div class="badge">HEM · Sub Unit 3K</div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="form"><span class="icon">📝</span><span>Rekod Baharu</span></button>
+    <button class="tab-btn" data-tab="list"><span class="icon">📊</span><span>Senarai & Laporan</span></button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: BORANG -->
+    <section id="tab-form" class="tab active">
+      <div class="card">
+        <h2>Borang Pemeriksaan 3K</h2>
+        <p class="desc">Isi setiap pemeriksaan 3K yang dilakukan. Rekod disimpan dalam peranti (localStorage) dan boleh dieksport ke CSV.</p>
+
+        <form id="form3k">
+          <div class="form-grid">
+            <div class="field">
+              <label for="tarikh">Tarikh</label>
+              <input type="date" id="tarikh" required>
+            </div>
+            <div class="field">
+              <label for="masa">Masa</label>
+              <input type="time" id="masa">
+            </div>
+            <div class="field">
+              <label for="lokasi">Lokasi / Kawasan</label>
+              <select id="lokasi" required>
+                <option value="">- Pilih -</option>
+                <option>Kelas</option>
+                <option>Tandas</option>
+                <option>Kantin</option>
+                <option>Koridor</option>
+                <option>Padang</option>
+                <option>Parkir</option>
+                <option>Surau</option>
+                <option>Bilik Khas / Makmal</option>
+                <option>Lain-lain (nyatakan)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lokasiLain">Jika "Lain-lain"</label>
+              <input type="text" id="lokasiLain" placeholder="Contoh: Bilik Guru, Ruang Legar">
+            </div>
+            <div class="field">
+              <label for="zon">Zon / Blok</label>
+              <input type="text" id="zon" placeholder="Contoh: Blok A, Tingkat 2">
+            </div>
+            <div class="field">
+              <label for="pemeriksa">Guru / Penyelia Pemeriksa</label>
+              <input type="text" id="pemeriksa" placeholder="Nama guru / staf">
+            </div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px dashed var(--line);">
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Keselamatan</label>
+              <select id="keselamatan" required>
+                <option value="">- Pilih status -</option>
+                <option value="Baik">Baik</option>
+                <option value="Sederhana">Sederhana</option>
+                <option value="Tidak memuaskan">Tidak memuaskan</option>
+              </select>
+              <small>Contoh isu: wayar terdedah, pagar rosak, lantai licin, barang menghalang laluan.</small>
+            </div>
+            <div class="field">
+              <label>Kebersihan</label>
+              <select id="kebersihan" required>
+                <option value="">- Pilih status -</option>
+                <option value="Baik">Baik</option>
+                <option value="Sederhana">Sederhana</option>
+                <option value="Tidak memuaskan">Tidak memuaskan</option>
+              </select>
+              <small>Contoh isu: sampah, tong penuh, longkang tersumbat, bau kurang menyenangkan.</small>
+            </div>
+            <div class="field">
+              <label>Kesihatan</label>
+              <select id="kesihatan" required>
+                <option value="">- Pilih status -</option>
+                <option value="Baik">Baik</option>
+                <option value="Sederhana">Sederhana</option>
+                <option value="Tidak memuaskan">Tidak memuaskan</option>
+              </select>
+              <small>Contoh isu: persekitaran Aedes, makanan berisiko, murid kurang sihat, ventilasi sempit.</small>
+            </div>
+            <div class="field">
+              <label>Isu Kritikal?</label>
+              <div class="switch-row">
+                <input type="checkbox" id="kritikal">
+                <span>Tandakan jika isu 3K berisiko tinggi & perlu tindakan segera.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:8px">
+            <div class="field" style="grid-column:1/-1">
+              <label for="isu">Ringkasan Isu / Pemerhatian</label>
+              <textarea id="isu" placeholder="Contoh: Tandas Blok B kotor & berbau, saluran paip rosak, terdapat air bertakung."></textarea>
+            </div>
+            <div class="field">
+              <label for="tindakan">Tindakan Segera / Susulan</label>
+              <textarea id="tindakan" placeholder="Contoh: Lapor pada penyelenggara, tutup sementara, gotong-royong, surat makluman."></textarea>
+            </div>
+            <div class="field">
+              <label for="statusTindakan">Status Tindakan</label>
+              <select id="statusTindakan">
+                <option value="Belum diambil">Belum diambil</option>
+                <option value="Dalam tindakan">Dalam tindakan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary"><span>💾</span><span>Simpan Rekod</span></button>
+            <button type="button" class="btn btn-ghost" id="resetFormBtn"><span>🧹</span><span>Kosongkan Borang</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: SENARAI & LAPORAN -->
+    <section id="tab-list" class="tab">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <h3>Jumlah Pemeriksaan</h3>
+          <div class="value" id="sumTotal">0</div>
+          <div class="tag ok" id="sumTotalTag">Paparan semua rekod</div>
+        </div>
+        <div class="summary-card">
+          <h3>Isu Kritikal</h3>
+          <div class="value" id="sumKritikal">0</div>
+          <div class="tag bad" id="sumKritikalTag">0 isu berisiko tinggi</div>
+        </div>
+        <div class="summary-card">
+          <h3>Tindakan Belum Selesai</h3>
+          <div class="value" id="sumBelum">0</div>
+          <div class="tag warn" id="sumBelumTag">0 rekod perlu diikuti</div>
+        </div>
+        <div class="summary-card">
+          <h3>Lokasi Terlibat</h3>
+          <div class="value" id="sumLokasi">0</div>
+          <div class="tag ok" id="sumLokasiTag">Tiada data</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Senarai Rekod & Laporan</h2>
+        <p class="desc">Gunakan penapis untuk lihat rekod mengikut tarikh, lokasi atau status. Boleh eksport CSV & cetak laporan untuk difailkan.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label for="filterDari">Dari Tarikh</label>
+            <input type="date" id="filterDari">
+          </div>
+          <div class="field">
+            <label for="filterHingga">Hingga Tarikh</label>
+            <input type="date" id="filterHingga">
+          </div>
+          <div class="field">
+            <label for="filterLokasi">Lokasi</label>
+            <select id="filterLokasi">
+              <option value="">Semua</option>
+              <option>Kelas</option>
+              <option>Tandas</option>
+              <option>Kantin</option>
+              <option>Koridor</option>
+              <option>Padang</option>
+              <option>Parkir</option>
+              <option>Surau</option>
+              <option>Bilik Khas / Makmal</option>
+              <option>Lain-lain</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterStatus">Status Tindakan</label>
+            <select id="filterStatus">
+              <option value="">Semua</option>
+              <option>Belum diambil</option>
+              <option>Dalam tindakan</option>
+              <option>Selesai</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterKritikal">Isu Kritikal</label>
+            <select id="filterKritikal">
+              <option value="">Semua</option>
+              <option value="ya">Hanya kritikal</option>
+              <option value="tidak">Bukan kritikal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row import-export">
+          <button type="button" class="btn btn-primary" id="btnExport"><span>📤</span><span>Eksport CSV</span></button>
+          <button type="button" class="btn btn-ghost" id="btnPrint"><span>🖨️</span><span>Cetak Laporan (Paparan Semasa)</span></button>
+          <button type="button" class="btn btn-danger" id="btnClearAll"><span>🗑️</span><span>Padam Semua Data (local)</span></button>
+        </div>
+
+        <div class="table-wrap" style="margin-top:10px">
+          <table id="tblRekod">
+            <thead>
+              <tr>
+                <th>Tarikh / Masa</th>
+                <th>Lokasi & Zon</th>
+                <th>Keselamatan</th>
+                <th>Kebersihan</th>
+                <th>Kesihatan</th>
+                <th>Isu & Tindakan</th>
+                <th>Pemeriksa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Rekod akan dijana melalui JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'app_3k_records_v1';
+
+  let records = [];
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const form = $('#form3k');
+  const tarikh = $('#tarikh');
+  const masa = $('#masa');
+  const lokasi = $('#lokasi');
+  const lokasiLain = $('#lokasiLain');
+  const zon = $('#zon');
+  const pemeriksa = $('#pemeriksa');
+  const keselamatan = $('#keselamatan');
+  const kebersihan = $('#kebersihan');
+  const kesihatan = $('#kesihatan');
+  const kritikal = $('#kritikal');
+  const isu = $('#isu');
+  const tindakan = $('#tindakan');
+  const statusTindakan = $('#statusTindakan');
+
+  const filterDari = $('#filterDari');
+  const filterHingga = $('#filterHingga');
+  const filterLokasi = $('#filterLokasi');
+  const filterStatus = $('#filterStatus');
+  const filterKritikal = $('#filterKritikal');
+  const tblBody = $('#tblRekod tbody');
+
+  const sumTotal = $('#sumTotal');
+  const sumTotalTag = $('#sumTotalTag');
+  const sumKritikal = $('#sumKritikal');
+  const sumKritikalTag = $('#sumKritikalTag');
+  const sumBelum = $('#sumBelum');
+  const sumBelumTag = $('#sumBelumTag');
+  const sumLokasi = $('#sumLokasi');
+  const sumLokasiTag = $('#sumLokasiTag');
+
+  function toLocalDateInputValue(date){
+    const d = date || new Date();
+    const off = d.getTimezoneOffset();
+    const d2 = new Date(d.getTime() - (off*60*1000));
+    return d2.toISOString().slice(0,10);
+  }
+
+  function loadRecords(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { records = []; return; }
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) records = parsed;
+    }catch(e){
+      console.error('Gagal baca localStorage',e);
+      records = [];
+    }
+  }
+
+  function saveRecords(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  function statusBadge(status){
+    if (!status) return '';
+    const s = status.toLowerCase();
+    if (s === 'baik') return '<span class="badge-status badge-baik">Baik</span>';
+    if (s === 'sederhana') return '<span class="badge-status badge-sederhana">Sederhana</span>';
+    return '<span class="badge-status badge-tidak">Tidak memuaskan</span>';
+  }
+
+  function applyFilters(list){
+    return list.filter(r=>{
+      if (filterDari.value && r.tarikh < filterDari.value) return false;
+      if (filterHingga.value && r.tarikh > filterHingga.value) return false;
+      if (filterLokasi.value){
+        if (filterLokasi.value === 'Lain-lain'){
+          if (!r.lokasiLain) return false;
+        } else if (r.lokasi !== filterLokasi.value) return false;
+      }
+      if (filterStatus.value && r.statusTindakan !== filterStatus.value) return false;
+      if (filterKritikal.value === 'ya' && !r.kritikal) return false;
+      if (filterKritikal.value === 'tidak' && r.kritikal) return false;
+      return true;
+    });
+  }
+
+  function renderTable(){
+    const filtered = applyFilters(records);
+    tblBody.innerHTML = '';
+
+    if (!filtered.length){
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.textContent = 'Tiada rekod untuk penapis semasa.';
+      td.style.textAlign = 'center';
+      td.style.color = '#9ca3af';
+      tr.appendChild(td);
+      tblBody.appendChild(tr);
+    }else{
+      filtered
+        .sort((a,b)=> (a.tarikh + (a.masa||'')) < (b.tarikh + (b.masa||'')) ? 1 : -1)
+        .forEach(r=>{
+        const tr = document.createElement('tr');
+        const tarikhMasa = `
+          <div><strong>${r.tarikh}</strong></div>
+          <div>${r.masa || '-'}</div>
+        `;
+        const lokasiText = `
+          <div><strong>${r.lokasiDisplay}</strong></div>
+          <div style="font-size:.7rem;color:#6b7280">${r.zon || ''}</div>
+        `;
+        const isuHtml = `
+          <div style="font-size:.72rem">${r.isu || '-'}</div>
+          <div style="font-size:.72rem;margin-top:4px;"><strong>Tindakan:</strong> ${r.tindakan || '-'}</div>
+          <div style="font-size:.7rem;margin-top:4px;">
+            <span class="badge-status ${r.statusTindakan==='Selesai'?'badge-baik':(r.statusTindakan==='Dalam tindakan'?'badge-sederhana':'badge-tidak')}">
+              ${r.statusTindakan}
+            </span>
+            ${r.kritikal ? '<span class="badge-critical" style="margin-left:4px;">Kritikal</span>':''}
+          </div>
+        `;
+        tr.innerHTML = `
+          <td>${tarikhMasa}</td>
+          <td>${lokasiText}</td>
+          <td>${statusBadge(r.keselamatan)}</td>
+          <td>${statusBadge(r.kebersihan)}</td>
+          <td>${statusBadge(r.kesihatan)}</td>
+          <td>${isuHtml}</td>
+          <td style="font-size:.72rem">${r.pemeriksa || '-'}</td>
+        `;
+        tblBody.appendChild(tr);
+      });
+    }
+
+    updateSummary(filtered);
+  }
+
+  function updateSummary(filtered){
+    const total = records.length;
+    const totalFiltered = filtered.length;
+
+    sumTotal.textContent = totalFiltered;
+    sumTotalTag.textContent = totalFiltered === total
+      ? 'Paparan semua rekod'
+      : `Tapis daripada ${total} rekod`;
+
+    const kritikalAll = records.filter(r=>r.kritikal).length;
+    const kritikalFiltered = filtered.filter(r=>r.kritikal).length;
+    sumKritikal.textContent = kritikalFiltered;
+    sumKritikalTag.textContent = `${kritikalFiltered} / ${kritikalAll} isu kritikal`;
+
+    const belumAll = records.filter(r=>r.statusTindakan!=='Selesai').length;
+    const belumFiltered = filtered.filter(r=>r.statusTindakan!=='Selesai').length;
+    sumBelum.textContent = belumFiltered;
+    sumBelumTag.textContent = `${belumFiltered} rekod dalam paparan`;
+
+    const lokasiSet = new Set(records.map(r=>r.lokasiDisplay));
+    const lokasiFilteredSet = new Set(filtered.map(r=>r.lokasiDisplay));
+    sumLokasi.textContent = lokasiFilteredSet.size;
+    sumLokasiTag.textContent = lokasiFilteredSet.size
+      ? `Daripada ${lokasiSet.size} lokasi keseluruhan`
+      : 'Tiada data';
+  }
+
+  function resetForm(){
+    form.reset();
+    tarikh.value = toLocalDateInputValue(new Date());
+    statusTindakan.value = 'Belum diambil';
+  }
+
+  function exportCSV(){
+    if (!records.length){
+      alert('Tiada data untuk dieksport.');
+      return;
+    }
+    const header = [
+      'Tarikh','Masa','Lokasi','Lokasi_Lain','Zon',
+      'Pemeriksa','Keselamatan','Kebersihan','Kesihatan',
+      'Isu','Tindakan','Status_Tindakan','Isu_Kritikal'
+    ];
+    const rows = [header.join(',')];
+
+    records.forEach(r=>{
+      const row = [
+        r.tarikh,
+        r.masa || '',
+        r.lokasi,
+        r.lokasiLain || '',
+        r.zon || '',
+        r.pemeriksa || '',
+        r.keselamatan,
+        r.kebersihan,
+        r.kesihatan,
+        r.isu || '',
+        r.tindakan || '',
+        r.statusTindakan,
+        r.kritikal?'Ya':'Tidak'
+      ].map(v=>{
+        v = (v || '').toString().replace(/"/g,'""');
+        if (v.includes(',') || v.includes('"') || v.includes('\n')){
+          return `"${v}"`;
+        }
+        return v;
+      });
+      rows.push(row.join(','));
+    });
+
+    const blob = new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const today = toLocalDateInputValue(new Date());
+    a.href = url;
+    a.download = `3K_SK_report_${today}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAllData(){
+    if (!confirm('Padam semua rekod 3K yang disimpan dalam peranti ini? Tindakan ini tidak boleh diundur.')) return;
+    records = [];
+    saveRecords();
+    renderTable();
+    alert('Semua data telah dipadam daripada peranti.');
+  }
+
+  function initTabs(){
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const tabId = btn.getAttribute('data-tab');
+        btns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab').forEach(sec=>{
+          sec.classList.toggle('active', sec.id === 'tab-' + tabId);
+        });
+      });
+    });
+  }
+
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    if (!tarikh.value || !keselamatan.value || !kebersihan.value || !kesihatan.value || !lokasi.value){
+      alert('Sila lengkapkan medan wajib (tarikh, lokasi & status 3K).');
+      return;
+    }
+
+    let lokasiDisplay = lokasi.value;
+    let lokasiLainVal = lokasiLain.value.trim();
+    if (lokasi.value === 'Lain-lain (nyatakan)' && lokasiLainVal){
+      lokasiDisplay = lokasiLainVal;
+    }
+
+    const record = {
+      id: Date.now(),
+      tarikh: tarikh.value,
+      masa: masa.value,
+      lokasi: lokasi.value,
+      lokasiLain: lokasiLainVal || '',
+      lokasiDisplay,
+      zon: zon.value.trim(),
+      pemeriksa: pemeriksa.value.trim(),
+      keselamatan: keselamatan.value,
+      kebersihan: kebersihan.value,
+      kesihatan: kesihatan.value,
+      kritikal: kritikal.checked,
+      isu: isu.value.trim(),
+      tindakan: tindakan.value.trim(),
+      statusTindakan: statusTindakan.value || 'Belum diambil',
+      createdAt: new Date().toISOString()
+    };
+
+    records.push(record);
+    saveRecords();
+    renderTable();
+    alert('Rekod 3K berjaya disimpan.');
+
+    resetForm();
+  });
+
+  $('#resetFormBtn').addEventListener('click',()=>resetForm());
+  $('#btnExport').addEventListener('click',exportCSV);
+  $('#btnClearAll').addEventListener('click',clearAllData);
+  $('#btnPrint').addEventListener('click',()=>window.print());
+
+  [filterDari,filterHingga,filterLokasi,filterStatus,filterKritikal].forEach(el=>{
+    el.addEventListener('change',()=>renderTable());
+  });
+
+  function init(){
+    tarikh.value = toLocalDateInputValue(new Date());
+    loadRecords();
+    initTabs();
+    renderTable();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
